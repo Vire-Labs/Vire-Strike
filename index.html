@@ -3,87 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vire Strike | System</title>
+    <title>Vire Strike</title>
     <style>
-        body { margin: 0; background: #050505; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: monospace; overflow: hidden; cursor: crosshair; }
-        #setup, #game-ui { text-align: center; width: 100%; }
-        .hidden { display: none; }
+        body { 
+            margin: 0; background: #050505; color: white; display: flex; 
+            flex-direction: column; align-items: center; justify-content: center; 
+            height: 100vh; font-family: 'Courier New', monospace; overflow: hidden; 
+        }
+        #setup, #game { text-align: center; }
         
         .orbit { 
-            width: 300px; height: 300px; border: 2px solid #222; border-radius: 50%; 
-            position: relative; display: flex; align-items: center; justify-content: center; margin: 40px auto; 
+            width: 250px; height: 250px; border: 2px solid #222; 
+            border-radius: 50%; position: relative; margin: 30px auto;
         }
         
-        /* Zona de impacto fija y visible */
         #zone { 
-            width: 60px; height: 60px; border: 4px solid #00ffcc; 
-            border-radius: 50%; position: absolute; top: -33px; 
-            box-shadow: 0 0 15px #00ffcc; background: rgba(0,255,204,0.1);
+            width: 40px; height: 40px; background: #00ff00; 
+            border-radius: 50%; position: absolute; top: -20px; left: 105px;
+            box-shadow: 0 0 15px #00ff00; z-index: 2;
         }
         
         #target { 
             width: 20px; height: 20px; background: white; border-radius: 50%; 
-            position: absolute; transition: transform 0.05s linear; box-shadow: 0 0 20px white; 
+            position: absolute; top: 115px; left: 115px; 
+            transition: transform 0.05s linear; box-shadow: 0 0 10px white;
         }
         
-        input { background: #111; border: 1px solid #444; color: white; padding: 12px; margin: 10px; width: 220px; text-align: center; }
-        button { background: #00ffcc; color: black; border: none; padding: 12px 25px; cursor: pointer; font-weight: bold; }
-        .stat { font-size: 1em; opacity: 0.8; letter-spacing: 3px; margin-bottom: 15px; }
+        input, select { 
+            background: #050505; color: white; border: 1px solid #333; 
+            padding: 10px; margin: 10px; text-align: center; font-family: monospace;
+        }
+        
+        button { 
+            background: transparent; color: white; border: 1px solid white; 
+            padding: 10px 30px; cursor: pointer; font-family: monospace; 
+            letter-spacing: 2px; transition: 0.3s;
+        }
+        button:hover { background: white; color: black; }
+        
+        #player-display { font-size: 1.2em; margin-bottom: 20px; letter-spacing: 2px; color: #888; }
     </style>
 </head>
 <body>
-
     <div id="setup">
-        <h1 style="letter-spacing: 8px;">VIRE STRIKE</h1>
-        <input type="text" id="name" placeholder="NOMBRE DE OPERARIO"><br>
-        <select id="animal" style="padding: 10px; background: #111; color: white; border: 1px solid #444;">
-            <option>🐺</option><option>🦉</option><option>🦊</option><option>🐍</option>
-        </select><br>
-        <button onclick="start()">INICIAR SISTEMA</button>
+        <h1 style="letter-spacing: 5px; font-weight: 200;">VIRE STRIKE</h1>
+        <input type="text" id="name" placeholder="OPERARIO"><br>
+        <select id="animal">
+            <option value="🐺">🐺 Lobo</option>
+            <option value="🦉">🦉 Búho</option>
+            <option value="🦊">🦊 Zorro</option>
+            <option value="🐍">🐍 Serpiente</option>
+        </select><br><br>
+        <button onclick="start()">JUGAR</button>
     </div>
 
-    <div id="game-ui" class="hidden">
-        <div class="stat" id="user-info"></div>
-        <div class="orbit" onclick="checkHit()">
-            <!-- Zona de impacto visible -->
+    <div id="game" style="display:none;">
+        <div id="player-display"></div>
+        <div class="orbit">
             <div id="zone"></div>
-            <!-- Punto móvil -->
             <div id="target"></div>
         </div>
-        <div class="stat">SCORE: <span id="s">0</span> | RANGO: <span id="rank">Novato</span></div>
+        <p style="font-size: 0.8em; opacity: 0.5;">PRESIÓN DE IMPACTO EN ZONA VERDE</p>
     </div>
 
     <script>
-        let angle = 0, speed = 4, score = 0;
-        
-        function start() {
-            const name = document.getElementById('name').value || "Operario";
+        let angle = 0;
+        function start() { 
+            const name = document.getElementById('name').value || "OPERARIO";
             const animal = document.getElementById('animal').value;
-            document.getElementById('user-info').innerText = `${animal} ${name.toUpperCase()} | ONLINE`;
-            document.getElementById('setup').classList.add('hidden');
-            document.getElementById('game-ui').classList.remove('hidden');
-            animate();
+            document.getElementById('player-display').innerText = `${animal} | ${name.toUpperCase()}`;
+            document.getElementById('setup').style.display='none'; 
+            document.getElementById('game').style.display='block'; 
+            animate(); 
         }
-
         function animate() {
-            angle += speed;
-            document.getElementById('target').style.transform = `rotate(${angle}deg) translateY(-150px)`;
+            angle += 5;
+            document.getElementById('target').style.transform = `rotate(${angle}deg) translateY(-125px)`;
             requestAnimationFrame(animate);
-        }
-
-        function checkHit() {
-            const normalized = angle % 360;
-            // Zona de impacto amplia (más fácil ahora)
-            if (normalized > 330 || normalized < 30) {
-                score++;
-                speed += 0.3; // Aumenta la velocidad ligeramente al acertar
-                document.getElementById('s').innerText = score;
-                document.getElementById('rank').innerText = score >= 10 ? "Especialista" : "Novato";
-            } else {
-                score = 0; speed = 4;
-                document.getElementById('s').innerText = "FAIL";
-                document.getElementById('rank').innerText = "Novato";
-            }
         }
     </script>
 </body>
